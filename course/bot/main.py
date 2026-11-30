@@ -86,13 +86,6 @@ async def cmd_start(message: Message, state: FSMContext):
     )
 
 
-def cancel_menu() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text="В главное меню")]],
-        resize_keyboard=True,
-    )
-
-
 @router.message(F.text.in_({"В главное меню", "/back", "/cancel", "Отмена"}))
 async def cmd_cancel_text(message: Message, state: FSMContext):
     await state.clear()
@@ -131,8 +124,6 @@ async def show_metrics(message: Message):
     await message.answer("\n".join(lines), parse_mode="HTML")
 
 
-@router.message(Command("olap"))
-@router.message(F.text == "Построить OLAP-куб")
 @router.message(Command("olap"))
 @router.message(F.text == "Построить OLAP-куб")
 async def start_olap(message: Message, state: FSMContext):
@@ -327,7 +318,7 @@ async def show_history(message: Message):
 async def start_predict(message: Message, state: FSMContext):
     await state.clear()
     await message.answer(
-        "РПрогнозирование клика",
+        "Прогнозирование клика",
         reply_markup=cancel_menu(),
     )
 
@@ -352,11 +343,6 @@ def cancel_menu() -> ReplyKeyboardMarkup:
 def cancel_inline_row() -> list[InlineKeyboardButton]:
     return [InlineKeyboardButton(text="В главное меню", callback_data="cancel_to_menu")]
 
-
-@router.message(F.text.in_({"В главное меню", "/cancel", "Отмена"}))
-async def cmd_cancel_text(message: Message, state: FSMContext):
-    await state.clear()
-    await message.answer("Вы вернулись в главное меню:", reply_markup=main_menu())
 
 
 @router.callback_query(F.data == "cancel_to_menu")
@@ -477,7 +463,7 @@ async def process_month(message: Message, state: FSMContext):
         await state.update_data(month=val)
         await state.set_state(PredictForm.dow)
         await message.answer(
-            "8/9. Введите <b>день недели</b> (<code>0</code> — Пн, ..., <code>6</code> — Вс):",
+            "8/9. Введите <b>день недели</b> (<code>1</code> — Пн, ..., <code>7</code> — Вс):",
             parse_mode="HTML",
         )
     except ValueError:
@@ -488,16 +474,16 @@ async def process_month(message: Message, state: FSMContext):
 async def process_dow(message: Message, state: FSMContext):
     try:
         val = int(message.text)
-        if not 0 <= val <= 6:
+        if not 1 <= val <= 7:
             raise ValueError
-        await state.update_data(dow=val)
+        await state.update_data(dow=val-1)
         await state.set_state(PredictForm.hour)
         await message.answer(
             "9/9. Введите <b>час дня</b> (от <code>0</code> до <code>23</code>):",
             parse_mode="HTML",
         )
     except ValueError:
-        await message.answer("Ошибка ввода: укажите число от 0 до 6.")
+        await message.answer("Ошибка ввода: укажите число от 1 до 7.")
 
 
 @router.message(PredictForm.hour)

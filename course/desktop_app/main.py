@@ -66,7 +66,7 @@ class MainWindow(QMainWindow):
         self.ui.spin_internet.setValue(256.09)
         self.ui.spin_month.setRange(1, 12)
         self.ui.spin_month.setValue(3)
-        self.ui.spin_dow.setRange(0, 6)
+        self.ui.spin_dow.setRange(1, 7)
         self.ui.spin_dow.setValue(6)
         self.ui.spin_hour.setRange(0, 23)
         self.ui.spin_hour.setValue(10)
@@ -432,7 +432,7 @@ class MainWindow(QMainWindow):
             "Daily Internet Usage": self.ui.spin_internet.value(),
             "Male": self.ui.combo_gender.currentIndex(),
             "Month": self.ui.spin_month.value(),
-            "DayOfWeek": self.ui.spin_dow.value(),
+            "DayOfWeek": self.ui.spin_dow.value()-1,
             "Hour": self.ui.spin_hour.value(),
         }
         model_key = self.model_keys[self.ui.combo_model.currentIndex()]
